@@ -2,6 +2,8 @@ import pygame
 from constants import SCREEN_WIDTH, SCREEN_HEIGHT, PLAYER_RADIUS
 from logger import log_state
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     pygame.init()
@@ -12,10 +14,20 @@ def main():
         Screen height: {SCREEN_HEIGHT}
 ''')
     
-    # Player
+    # Group Player
+    player = pygame.sprite.Group()
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
     player_x = SCREEN_WIDTH / 2
     player_y = SCREEN_HEIGHT / 2
-    player = Player(player_x, player_y, PLAYER_RADIUS)
+    Player.containers = (player, updatable, drawable)
+    Player(player_x, player_y, PLAYER_RADIUS)
+
+    # Group Asteroids
+    asteroids = pygame.sprite.Group()
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable)
+    AsteroidField()
 
     # Delta Time
     clock = pygame.time.Clock()
@@ -30,10 +42,10 @@ def main():
         screen.fill("black")
 
         # draw player
-        
-        player.update(dt)
-        player.draw(screen)
-        
+        updatable.update(dt)
+        for draw in drawable:
+            draw.draw(screen)
+
         _tick = clock.tick(60)
         dt = _tick / 1000
 
